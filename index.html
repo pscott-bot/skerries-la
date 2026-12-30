@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skerries and Los Angeles clocks</title>
 <meta name="theme-color" content="#cfd0d0">
-<link rel="stylesheet" href="v3/styles.css">
+<link rel="stylesheet" href="v4/styles.css">
 </head>
 <body>
 <main class="stage">
@@ -29,8 +29,8 @@
 </section>
 <section class="card" id="sunCard" role="dialog" aria-labelledby="sunTitle" tabindex="-1" hidden>
   <h2 id="sunTitle">Sun</h2>
-  <div data-lines="sunText heightText"></div>
-  <p class="note">The outer ring is <span data-name="outer"></span> and the centre is <span data-name="inner"></span>, each in its own local time.</p>
+  <div data-lines="sunText heightText uvText"></div>
+  <p class="note">The outer ring is <span data-name="outer"></span> and the centre is <span data-name="inner"></span>, each in its own local time. The UV band covers the hours when the index is forecast to be 3 or more, with its number at each hour: yellow is moderate, orange high, red very high and violet extreme.</p>
 </section>
 <section class="card" id="pressureCard" role="dialog" aria-labelledby="pressureTitle" tabindex="-1" hidden>
   <h2 id="pressureTitle">Pressure</h2>
@@ -64,9 +64,9 @@
 <p class="credit">Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a></p>
 <button type="button" id="fullscreen">Full screen</button>
 
-<script src="v3/places.js"></script>
-<script src="v3/cities.js"></script>
-<script src="v3/dials.js"></script>
-<script src="v3/script.js"></script>
+<script src="v4/places.js"></script>
+<script src="v4/cities.js"></script>
+<script src="v4/dials.js"></script>
+<script src="v4/script.js"></script>
 </body>
 </html>
