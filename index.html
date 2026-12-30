@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skerries and Los Angeles clocks</title>
 <meta name="theme-color" content="#cfd0d0">
-<link rel="stylesheet" href="v2/styles.css">
+<link rel="stylesheet" href="v3/styles.css">
 </head>
 <body>
 <main class="stage">
@@ -15,22 +15,22 @@
 <section class="card" id="timeCard" role="dialog" aria-labelledby="timeTitle" tabindex="-1" hidden>
   <h2 id="timeTitle">Time</h2>
   <div data-lines="timeText dateText"></div>
-  <p class="note"><span id="gapText"></span> Both hour hands share one minute hand.</p>
+  <p class="note"><span id="gapText"></span> The background matches the sky there, from day to dusk, evening and night. A coloured date is a day ahead.</p>
 </section>
 <section class="card" id="moonCard" role="dialog" aria-labelledby="moonTitle" tabindex="-1" hidden>
   <h2 id="moonTitle">Moon</h2>
   <p id="moonText"></p>
-  <p class="note">The same in both places.</p>
+  <p class="note" id="moonNote"></p>
 </section>
 <section class="card" id="tideCard" role="dialog" aria-labelledby="tideTitle" tabindex="-1" hidden>
   <h2 id="tideTitle">Tide</h2>
-  <div data-lines="tideText levelText"></div>
-  <p class="note">Los Angeles uses Santa Monica, the nearest coast. From a sea-level model, so it can be out by a while. Not for navigation or safety. Heights are from average sea level.</p>
+  <div data-lines="tideText levelText coastText"></div>
+  <p class="note">From a sea-level model, so it can be out by a while. Not for navigation or safety. Heights are from average sea level.</p>
 </section>
 <section class="card" id="sunCard" role="dialog" aria-labelledby="sunTitle" tabindex="-1" hidden>
   <h2 id="sunTitle">Sun</h2>
   <div data-lines="sunText heightText"></div>
-  <p class="note">Outer ring Skerries, inner ring Los Angeles, each in its own local time.</p>
+  <p class="note">The outer ring is <span data-name="outer"></span> and the centre is <span data-name="inner"></span>, each in its own local time.</p>
 </section>
 <section class="card" id="pressureCard" role="dialog" aria-labelledby="pressureTitle" tabindex="-1" hidden>
   <h2 id="pressureTitle">Pressure</h2>
@@ -48,13 +48,25 @@
   <p class="note">Arrows point to where the wind comes from. F is the force, from 0 to 12.</p>
 </section>
 
-<div class="key" data-lines="timeNow"></div>
+<div class="key" id="key">
+  <div id="pickers" role="group" aria-label="Places"></div>
+  <div id="cityPanel" role="dialog" aria-labelledby="cityTitle" hidden>
+    <form id="search" role="search">
+      <label for="query" id="cityTitle"></label>
+      <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="Type a city or country"
+        role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false">
+      <ul id="results" role="listbox" aria-label="Places" hidden></ul>
+    </form>
+    <p id="searchNote" role="status"></p>
+  </div>
+</div>
 <p id="hint" hidden></p>
-<p class="credit">Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+<p class="credit">Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a></p>
 <button type="button" id="fullscreen">Full screen</button>
 
-<script src="v2/places.js"></script>
-<script src="v2/dials.js"></script>
-<script src="v2/script.js"></script>
+<script src="v3/places.js"></script>
+<script src="v3/cities.js"></script>
+<script src="v3/dials.js"></script>
+<script src="v3/script.js"></script>
 </body>
 </html>

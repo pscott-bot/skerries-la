@@ -14,8 +14,18 @@ const PALE = '#fbf3e2';
 // A lettered disc on a hand, r from the hub. script.js keeps the letters upright.
 const badge = (p, r, size = 13) => `<g transform="translate(0 ${-r})"><g class="upright">
   <circle r="${size}" fill="${p.color}" stroke="${PALE}" stroke-width="2.5"/>
-  <text y="${size * .36}" text-anchor="middle" font-size="${size}" font-weight="700" fill="#fff">${p.short}</text></g></g>`;
-const hub = `<circle r="13" fill="#8d6530"/><circle r="8.5" fill="#efdcbc"/>`;
+  <text y="${size * .36}" text-anchor="middle" font-size="${size}" font-weight="700" fill="#fff" data-short="${p.slot}"></text></g></g>`;
+// Every dial but the moon is laid out alike: the scale round the rim, then a ring for the first place
+// and the centre for the second, each with its own marker that never leaves its area.
+const wells = (outer, inner) => `<circle r="${outer}" fill-opacity=".07"/><circle r="${inner}" fill-opacity=".08" stroke="${PALE}" stroke-width="3.5"/>`;
+const needle = (p, from, to, at, size = 13) => `<path d="M-5.5 ${-from} V${16 - to} L0 ${-to} L5.5 ${16 - to} V${-from}Z"
+  fill="${p.color}" stroke="${PALE}" stroke-width="2.5" stroke-linejoin="round"/>${badge(p, at, size)}`;
+// The markers for a dial: name-outer in the ring, and name-inner from the hub to the inner edge.
+const markers = (name, outer, inner, unknown = ' unknown') => each((p, first) => `<g class="hand${unknown}" id="${name}-${p.slot}">${
+  first ? needle(p, inner + 5, outer - 1, (outer + inner) / 2 - 3) : needle(p, -14, inner - 7, inner * .6, 12)}</g>`);
+const spot = (p, name, r) => `<g class="hand unknown" id="${name}-${p.slot}"><circle cy="${-r}" r="5" fill="${p.color}" stroke="${PALE}" stroke-width="1.5"/></g>`;
+const innerTicks = (angles, r, color) => angles.map(a => `<path transform="rotate(${a})" d="M0 ${-r} v8" stroke="${color}" stroke-width="1.8"/>`).join('');
+const hub = `<circle r="10" fill="#8d6530"/><circle r="6.5" fill="#efdcbc"/>`;
 
 let pathId = 0;
 function curvedText(html, a, b, r, attrs) {
@@ -71,12 +81,12 @@ const defs = `<defs>
   <radialGradient id="green" cx=".4" cy=".3" r=".85"><stop stop-color="#24403b"/><stop offset="1" stop-color="#172b28"/></radialGradient>
   <radialGradient id="navy" cx=".55" cy=".2" r=".95"><stop stop-color="#3d557e"/><stop offset=".5" stop-color="#2a3e62"/><stop offset="1" stop-color="#1c2943"/></radialGradient>
   <radialGradient id="white" cx=".5" cy=".4" r=".75"><stop stop-color="#faf6f4"/><stop offset="1" stop-color="#eee5e0"/></radialGradient>
+  <radialGradient id="oat" cx=".45" cy=".3" r=".85"><stop stop-color="#efe3cb"/><stop offset="1" stop-color="#dcc9a4"/></radialGradient>
   <radialGradient id="ochre" cx=".45" cy=".3" r=".85"><stop stop-color="#dba544"/><stop offset="1" stop-color="#bd8428"/></radialGradient>
   <radialGradient id="sky" cx=".45" cy=".3" r=".85"><stop stop-color="#c6dade"/><stop offset="1" stop-color="#9dbac3"/></radialGradient>
   <radialGradient id="rust" cx=".45" cy=".3" r=".85"><stop stop-color="#b5644a"/><stop offset="1" stop-color="#87402f"/></radialGradient>
   <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="380"><stop stop-color="#2f7d92"/><stop offset="1" stop-color="#153f5f"/></linearGradient>
-  <clipPath id="tideFace"><circle r="302"/></clipPath>
-  <clipPath id="tideHalf-skerries"><path d="M-302 -302 H0 V302 H-302Z"/></clipPath><clipPath id="tideHalf-la"><path d="M0 -302 H302 V302 H0Z"/></clipPath>
+  <clipPath id="tideFace-outer"><circle r="302"/></clipPath><clipPath id="tideFace-inner"><circle r="118"/></clipPath>
   <radialGradient id="edge"><stop offset=".9" stop-opacity="0"/><stop offset="1" stop-opacity=".2"/></radialGradient>
   <linearGradient id="glass" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".13"/><stop offset=".38" stop-color="#fff" stop-opacity=".05"/><stop offset=".385" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>`;
@@ -111,11 +121,7 @@ const tideNumbers = range(1, 5).flatMap(h => [360 - h * HOUR, 180 - h * HOUR].ma
   return `<circle cx="${dx}" cy="${dy}" r="2.8"/><text x="${tx}" y="${ty + 7}" text-anchor="middle">${h}</text>`;
 })).join('');
 const kayak = `
-  <g fill="none" stroke="#a9b7d0" stroke-width="1" opacity=".38">
-    <path d="M22 -72 C44 -40 30 -20 58 4 S62 60 96 96"/><path d="M34 -74 C66 -48 52 -16 78 8 S88 70 124 108"/>
-    <path d="M46 -80 C90 -66 76 -26 104 -6"/><path d="M14 -66 C28 -36 42 -8 40 18"/><path d="M60 24 C76 58 80 100 112 146"/>
-  </g>
-  <g transform="translate(4 -120) rotate(-31)">
+  <g transform="translate(160 62) rotate(24) scale(.62)">
     <path d="M0 -54 C13 -50 17 -28 16 0 C16 26 13 44 8 50 Q0 55 -8 50 C-13 44 -16 26 -16 0 C-17 -28 -13 -50 0 -54Z" fill="#eda78c"/>
     <path d="M0 -47 C8 -44 11 -28 10 -14 Q0 -4 -10 -14 C-11 -28 -8 -44 0 -47Z" fill="#f8d9c8"/>
     <path d="M-7 4 V43 M0 6 V46 M7 4 V43" stroke="#c97661" stroke-width="2.6" stroke-linecap="round"/>
@@ -124,45 +130,45 @@ const kayak = `
     <ellipse cx="31" cy="-11" rx="8" ry="3.4" transform="rotate(21 31 -11)" fill="#eda78c"/>
     <path d="M-9 -16 Q-11 -26 0 -27 Q11 -26 9 -14 Q0 -8 -9 -16Z" fill="#22324f"/><circle cy="-22" r="5.6" fill="#7a4436"/>
   </g>`;
-// Each half of the face fills with one place's water, its surface between today's lowest and highest marks there.
-const TIDE_MARK = 165;
-const tideWater = `
-  <g clip-path="url(#tideFace)">${each(p => `<g clip-path="url(#tideHalf-${p.code})"><g class="water" id="water-${p.code}">
+// The first place's water fills the ring and the second's a porthole in the middle, each between its own lowest and highest marks for today.
+const TIDE_MARKS = { outer: 165, inner: 62 };
+const tideWater = p => `<g clip-path="url(#tideFace-${p.slot})"><g class="water" id="water-${p.slot}">
     <path d="M-400 0 ${'q20 -9 40 0 t40 0 '.repeat(10)}V700 H-400Z" fill="url(#sea)"/>
     <path d="M-400 0 ${'q20 -9 40 0 t40 0 '.repeat(10)}" fill="none" stroke="#d9eef0" stroke-opacity=".7" stroke-width="1.8"/>
-  </g></g>`)}
-    <path d="M0 -215 V225" stroke="#e8e4df" stroke-opacity=".35" stroke-width="1.2"/></g>
-  ${each((p, first) => { const side = first ? -1 : 1; return `<g class="tideRange" id="tideRange-${p.code}" fill="#e8e4df" font-size="13.5" font-weight="500" text-anchor="middle">
-    <path d="M${side * 6} ${-TIDE_MARK} H${side * 250} M${side * 6} ${TIDE_MARK} H${side * 250}" stroke="#e8e4df" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="2 6" stroke-linecap="round"/>
-    <text id="tideMax-${p.code}" x="${side * 189}" y="${-TIDE_MARK - 7}"></text><text id="tideMin-${p.code}" x="${side * 189}" y="${TIDE_MARK + 19}"></text>
-  </g>`; })}`;
+  </g></g>`;
+const tideRange = (p, half, x, below) => { const m = TIDE_MARKS[p.slot]; return `<g class="tideRange" id="tideRange-${p.slot}" fill="#e8e4df" font-size="13" font-weight="500" text-anchor="middle">
+    <path d="M${-half} ${-m} H${half} M${-half} ${m} H${half}" stroke="#e8e4df" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <text id="tideMax-${p.slot}" x="${x}" y="${-m - 7}"></text><text id="tideMin-${p.slot}" x="${x}" y="${m + below}"></text>
+  </g>`; };
+const [RING, CENTRE] = PLACES;
 const tideDial = `
-  ${tideWater}
+  ${tideWater(RING)}${tideRange(RING, 250, -187, 19)}
   ${kayak}
-  <g text-anchor="middle" fill="#fff" font-size="14.5" font-weight="600" stroke="#1d3a59" stroke-opacity=".6" stroke-width="4" stroke-linejoin="round" paint-order="stroke">
-    ${each((p, first) => `<text x="${first ? -58 : 66}" y="52">${(p.coast || p).name}</text>`)}
-  </g>
+  <circle r="118" fill="url(#navy)"/>${tideWater(CENTRE)}${tideRange(CENTRE, 98, 0, 17)}
+  <circle r="118" fill="none" stroke="${PALE}" stroke-width="3.5"/>
+  ${range(1, 5).flatMap(h => [360 - h * HOUR, 180 - h * HOUR]).map(a => { const [x, y] = pt(a, 107); return `<circle cx="${x}" cy="${y}" r="2" fill="#e8e4df"/>`; }).join('')}
+  <g text-anchor="middle" fill="#fff" font-weight="600"><text id="coastName-outer" y="-136"></text><text id="coastName-inner" y="38"></text></g>
   <g fill="#e8e4df">
     ${curvedText('<tspan font-weight="700">HIGH</tspan> TIDE', -40, 40, 256, 'font-size="25" letter-spacing="2.4"')}
     ${curvedText('<tspan font-weight="700">LOW</tspan> TIDE', 220, 140, 268, 'font-size="25" letter-spacing="2.4"')}
     <g font-size="20">${tideNumbers}</g>
-    ${curvedText('HOURS UNTIL HIGH WATER', 220, 340, 134, 'font-size="12.5" font-weight="500" letter-spacing="1.5"')}
-    ${curvedText('HOURS UNTIL LOW WATER', 40, 160, 134, 'font-size="12.5" font-weight="500" letter-spacing="1.5"')}
-    ${arrowHead(343, 138, 5)}${arrowHead(163, 138, 5)}
+    ${curvedText('HOURS UNTIL HIGH WATER', 230, 310, 274, 'font-size="12.5" font-weight="500" letter-spacing="1.5"')}
+    ${curvedText('HOURS UNTIL LOW WATER', 50, 130, 274, 'font-size="12.5" font-weight="500" letter-spacing="1.5"')}
+    ${arrowHead(306, 278, 5)}${arrowHead(126, 278, 5)}
   </g>
-  <g fill="none" stroke="#e8e4df" stroke-width="1.3"><path d="${arc(330, 342, 138)}"/><path d="${arc(150, 162, 138)}"/></g>
-  <g filter="url(#handShadow)">${each((p, first) => { const long = first ? 190 : 140; return `<g class="hand unknown" id="tideHand-${p.code}">
-    <rect x="-5.5" y="${-long}" width="11" height="${long + 6}" rx="5.5" fill="${p.color}" stroke="${PALE}" stroke-width="2.5"/>${badge(p, long - 24)}</g>`; })}${hub}</g>`;
+  <g fill="none" stroke="#e8e4df" stroke-width="1.3"><path d="${arc(298, 305, 278)}"/><path d="${arc(118, 125, 278)}"/></g>
+  <g filter="url(#handShadow)">${markers('tideHand', 208, 118)}${hub}</g>`;
 
 /* Barometer: 1012 hPa is straight up, and 10 hPa is 26.4 degrees. The small dots are this time yesterday. */
 const pressureAngle = hPa => (Math.min(1056, Math.max(964, hPa)) - 1012) * 2.64;
 const INK = '#3b3433';
 const cloud = 'M-17 11 H15 A8 8 0 0 0 17 -4 A10 10 0 0 0 3 -11 A12 12 0 0 0 -13 -4 A7.6 7.6 0 0 0 -17 11Z';
 const pressureDial = `
+  ${wells(138, 80)}${innerTicks(range(970, 1050, 10).map(pressureAngle), 77, INK)}
   <g fill="${INK}" font-size="12.5" text-anchor="middle">
-    ${range(970, 1050, 10).map(p => `<g transform="rotate(${pressureAngle(p)})"><text y="-108">${p}</text></g>`).join('')}
-    ${range(965, 1055, 5).map(p => { const [x, y] = pt(pressureAngle(p), 133); return `<circle cx="${x}" cy="${y}" r="${p % 10 ? .8 : 1.4}"/>`; }).join('')}
-    <g transform="translate(${pt(138, 112)}) rotate(-42)"><text>hPa</text></g>
+    ${range(970, 1050, 10).map(p => `<g transform="rotate(${pressureAngle(p)})"><text y="-146">${p}</text></g>`).join('')}
+    ${range(965, 1055, 5).map(p => { const [x, y] = pt(pressureAngle(p), 165); return `<circle cx="${x}" cy="${y}" r="${p % 10 ? .8 : 1.4}"/>`; }).join('')}
+    <text y="168" font-size="14">hPa</text>
     ${curvedText('IMPROVEMENT', 35, 98, 182, 'font-size="14.5" letter-spacing="1.3"')}
     ${curvedText('DETERIORATION', 262, 325, 182, 'font-size="14.5" letter-spacing="1.3"')}
     ${arrowHead(105, 187, 5)}${arrowHead(255, 187, 5, -1)}
@@ -178,10 +184,8 @@ const pressureDial = `
     </g>
   </g>
   <g filter="url(#handShadow)">
-    ${each((p, first) => `<g class="hand unknown" id="earlierHand-${p.code}"><circle cy="${first ? -156 : -145}" r="5" fill="${p.color}"/></g>`)}
-    ${each((p, first) => `<g class="hand unknown" id="pressureHand-${p.code}"><g transform="rotate(90)${first ? '' : ' scale(.8)'}">
-      <path d="M-126 0 L-18 0 L-42 -17 L30 9 L2 9 L16 24Z" fill="${p.color}" stroke="${PALE}" stroke-width="2" stroke-linejoin="round"/>
-    </g>${badge(p, first ? 78 : 48, 12)}</g>`)}
+    ${spot(RING, 'earlierHand', 130)}${spot(CENTRE, 'earlierHand', 64)}
+    ${markers('pressureHand', 138, 80)}${hub}
   </g>`;
 
 const navyBase = `<path d="${arc(122, 238, (271 + 253) / 2)}" fill="none" stroke="#20253a" stroke-width="18"/>`;
@@ -190,13 +194,13 @@ const navyBase = `<path d="${arc(122, 238, (271 + 253) / 2)}" fill="none" stroke
    script.js shades the rings and puts each sun symbol at the sun's highest point. */
 const dayAngle = seconds => seconds / 240 + 180;
 const SUN_INK = '#3d2a12';
-const RINGS = { skerries: { r: 172, mid: 145 }, la: { r: 118, mid: 88 } };
+const RINGS = { outer: { r: 172, mid: 145 }, inner: { r: 118, mid: 94 } };
 const sunDial = `
-  ${each(({ code }) => { const { r, mid } = RINGS[code]; return `
+  ${each(({ slot }) => { const { r, mid } = RINGS[slot]; return `
   <circle r="${r}" fill="#2c2944"/>
-  <path id="duskOuter-${code}" fill="#5a4560"/><path id="duskInner-${code}" fill="#a8604f"/><path id="daylight-${code}" fill="#efbd55"/>
-  <circle r="${r}" fill="none" stroke="${code === 'la' ? PALE : SUN_INK}" stroke-opacity="${code === 'la' ? .9 : .5}" stroke-width="${code === 'la' ? 3 : 1.2}"/>
-  <g class="mark" id="dayMark-${code}" transform="translate(0 ${-mid})" fill="none" stroke="${SUN_INK}" stroke-width="1.7" stroke-linecap="round">
+  <path id="duskOuter-${slot}" fill="#5a4560"/><path id="duskInner-${slot}" fill="#a8604f"/><path id="daylight-${slot}" fill="#efbd55"/>
+  <circle r="${r}" fill="none" stroke="${slot === 'inner' ? PALE : SUN_INK}" stroke-opacity="${slot === 'inner' ? .9 : .5}" stroke-width="${slot === 'inner' ? 3 : 1.2}"/>
+  <g class="mark" id="dayMark-${slot}" transform="translate(0 ${-mid})" fill="none" stroke="${SUN_INK}" stroke-width="1.7" stroke-linecap="round">
     <circle r="7.5"/>${range(0, 330, 30).map(a => `<path d="M${pt(a, 11.5)} L${pt(a, 15)}"/>`).join('')}</g>`; })}
   <g transform="translate(0 145)"><circle r="12" fill="#f2f3ee" fill-opacity=".07" stroke="#f2f3ee" stroke-opacity=".4"/><g id="nightMoon"></g></g>
   <g fill="${SUN_INK}">
@@ -205,73 +209,93 @@ const sunDial = `
     ${curvedText('<tspan font-weight="700">MID</tspan>DAY', -40, 40, 203, 'font-size="21" letter-spacing="2"')}
     ${curvedText('<tspan font-weight="700">MID</tspan>NIGHT', 220, 140, 217, 'font-size="21" letter-spacing="2"')}
   </g>
-  <g filter="url(#handShadow)">${each(p => { const { mid } = RINGS[p.code]; return `<g class="hand" id="sunHand-${p.code}">
-    <rect x="-4.5" y="${-mid}" width="9" height="${mid + 18}" rx="4.5" fill="${p.color}" stroke="${PALE}" stroke-width="2.5"/>${badge(p, mid, 14)}</g>`; })}${hub}</g>`;
+  <g filter="url(#handShadow)">${markers('sunHand', 172, 118, '')}${hub}</g>`;
 
-/* Wind: the vanes point to where the wind comes from; the dots on the inner scale show the Beaufort force. */
-const forceAngle = force => Math.min(12, force) * 22.5 - 135;
+/* Wind: the arrows point to where the wind comes from, with its Beaufort force opposite. */
 const WIND_INK = '#22344a';
+const windMarker = (p, tip, at, size) => `<g class="hand unknown" id="windHand-${p.slot}">
+  ${p === CENTRE ? `<path d="M0 ${-at} V${at}" stroke="${PALE}" stroke-width="10"/><path d="M0 ${-at} V${at}" stroke="${p.color}" stroke-width="5"/>` : ''}
+  <path d="M0 ${-tip} L17 ${34 - tip} L6 ${29 - tip} V${14 - at} H-6 V${29 - tip} L-17 ${34 - tip}Z" fill="${p.color}" stroke="${PALE}" stroke-width="2.5" stroke-linejoin="round"/>
+  ${badge(p, at, size)}
+  <g transform="translate(0 ${at})"><g class="upright"><circle r="${size + 3}" fill="${PALE}" stroke="${p.color}" stroke-width="2.5"/>
+    <text id="force-${p.slot}" y="${size * .4}" text-anchor="middle" font-size="${size + 1}" font-weight="700" fill="${p.color}"></text></g></g></g>`;
 const windDial = `
+  ${wells(166, 98)}${innerTicks(range(0, 315, 45), 95, WIND_INK)}
   <g fill="${WIND_INK}" text-anchor="middle">
     ${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((name, i) => {
-      const [x, y] = pt(i * 45, i % 2 ? 196 : 198), size = i % 2 ? 17 : 29;
+      const [x, y] = pt(i * 45, 201), size = i % 2 ? 17 : 27;
       return `<text x="${x}" y="${y + size * .36}" font-size="${size}" font-weight="${i % 2 ? 400 : 700}">${name}</text>`;
     }).join('')}
-    ${range(0, 350, 10).map(a => { const [x, y] = pt(a, 226); return `<circle cx="${x}" cy="${y}" r="${a % 30 ? 1.2 : 2.4}"/>`; }).join('')}
-    ${curvedText('WIND FROM', -50, 50, 158, 'font-size="13" font-weight="500" letter-spacing="1.8"')}
-    ${range(0, 12).map(f => { const [x, y] = pt(forceAngle(f), 97); return `<text x="${x}" y="${y + 5}" font-size="14">${f}</text>`; }).join('')}
-    <text y="101" font-size="12" font-weight="500" letter-spacing="1.6">FORCE</text>
+    ${range(0, 350, 10).map(a => { const [x, y] = pt(a, 227); return `<circle cx="${x}" cy="${y}" r="${a % 30 ? 1.2 : 2.4}"/>`; }).join('')}
+    ${curvedText('WIND FROM', -30, 30, 172, 'font-size="10.5" font-weight="600" letter-spacing="1.6"')}
   </g>
-  <path d="${arc(-135, 135, 118)}" fill="none" stroke="${WIND_INK}" stroke-width="1.2"/>
-  <g fill="none" stroke="${WIND_INK}" stroke-width="1.6" stroke-linecap="round" transform="translate(0 143)">
-    <path d="M-26 -5 H10 a6 6 0 1 0 -6 -6 M-18 2 H22 a6 6 0 1 1 -6 6 M-26 9 H2"/></g>
   <g filter="url(#handShadow)">
-    ${each((p, first) => `<g class="hand unknown" id="forceHand-${p.code}"><circle cy="${first ? -125 : -112}" r="6" fill="${p.color}" stroke="${PALE}" stroke-width="1.5"/></g>`)}
-    ${each((p, first) => { const tip = first ? 178 : 140, tail = first ? 78 : 58; return `<g class="hand unknown" id="windHand-${p.code}">
-      <path d="M0 ${-tip} L15 ${38 - tip} L4 ${32 - tip} V${tail - 30} L15 ${tail - 16} V${tail + 12} L0 ${tail - 2} L-15 ${tail + 12} V${tail - 16} L-4 ${tail - 30} V${32 - tip} L-15 ${38 - tip}Z" fill="${p.color}" stroke="${PALE}" stroke-width="2" stroke-linejoin="round"/>${badge(p, first ? 92 : 62, 12)}</g>`; })}
-    ${hub}
+    ${windMarker(RING, 164, 118, 13)}${windMarker(CENTRE, 90, 45, 12)}
   </g>`;
 
 /* Temperature: 10 °C is straight up and each degree is 4.5 degrees round. The dots are this time yesterday,
-   and the pale bands are the usual low to high for the time of year. */
+   and the shaded areas are the usual low to high for the time of year. */
 const tempAngle = celsius => (Math.min(42, Math.max(-22, celsius)) - 10) * 4.5;
 const CREAM = '#f8eadc';
 const tempDial = `
-  ${each((p, first) => `<circle class="typical" id="typical-${p.code}" r="${first ? 223 : 211}" fill="none" stroke="${p.tint}" stroke-width="8" pathLength="360"/>`)}
+  ${wells(164, 98)}
+  ${[[RING, 131, 66], [CENTRE, 49, 98]].map(([p, r, width]) => `<circle class="typical" id="typical-${p.slot}" r="${r}" fill="none" stroke="${p.tint}" stroke-width="${width}" pathLength="360"/>`).join('')}
+  <circle r="98" fill="none" stroke="${PALE}" stroke-width="3.5"/>${innerTicks(range(-20, 40, 10).map(tempAngle), 95, CREAM)}
   <g fill="${CREAM}">
     ${range(-20, 40, 2).map(t => { const [x, y] = pt(tempAngle(t), 217); return `<circle cx="${x}" cy="${y}" r="${t % 10 ? 1.3 : 2.8}"/>`; }).join('')}
     ${range(-20, 40, 10).map(t => { const [x, y] = pt(tempAngle(t), 188); return `<text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22">${t < 0 ? '−' + -t : t}</text>`; }).join('')}
-    ${curvedText('COLDER', 270, 330, 138, 'font-size="12.5" font-weight="500" letter-spacing="1.6"')}
-    ${curvedText('WARMER', 30, 90, 138, 'font-size="12.5" font-weight="500" letter-spacing="1.6"')}
-    ${arrowHead(254, 142, 5, -1)}${arrowHead(106, 142, 5)}
-    <text y="140" text-anchor="middle" font-size="25" letter-spacing="1"><tspan font-weight="700">°C</tspan></text>
+    <text y="207" text-anchor="middle" font-size="25" letter-spacing="1"><tspan font-weight="700">°C</tspan></text>
   </g>
   <g fill="none" stroke="${CREAM}" stroke-width="1.3" stroke-linecap="round">
-    <path d="${arc(255, 276, 142)}"/><path d="${arc(84, 105, 142)}"/>
-    <g transform="translate(${pt(200, 184)})" stroke-width="1.8">${range(0, 300, 60).map(a =>
+    <g transform="translate(${pt(202, 194)})" stroke-width="1.8">${range(0, 300, 60).map(a =>
       `<path transform="rotate(${a})" d="M0 0 V-17 M-4.5 -15 L0 -10.5 L4.5 -15"/>`).join('')}</g>
-    <g transform="translate(${pt(160, 184)})" stroke-width="1.8"><circle r="8.5"/>${range(0, 330, 30).map(a =>
+    <g transform="translate(${pt(158, 194)})" stroke-width="1.8"><circle r="8.5"/>${range(0, 330, 30).map(a =>
       `<path d="M${pt(a, 13)} L${pt(a, 17)}"/>`).join('')}</g>
   </g>
   <g filter="url(#handShadow)">
-    ${each(p => `<g class="hand unknown" id="tempEarlierHand-${p.code}"><circle cy="-164" r="5.5" fill="${p.color}" stroke="${PALE}" stroke-width="1.5"/></g>`)}
-    ${each((p, first) => { const long = first ? 166 : 122; return `<g class="hand unknown" id="tempHand-${p.code}">
-      <rect x="-6" y="${-long}" width="12" height="${long + 4}" rx="6" fill="${p.color}" stroke="${PALE}" stroke-width="2.5"/>${badge(p, long - 24)}</g>`; })}
-    ${hub}
+    ${spot(RING, 'tempEarlierHand', 155)}${spot(CENTRE, 'tempEarlierHand', 80)}
+    ${markers('tempHand', 164, 98)}${hub}
   </g>`;
 
+/* Time: an ordinary 12-hour face. The places share the minute and second hands,
+   unless they aren't whole hours apart: then the centre gets a minute hand of its own and both take their place's colour. */
+// The first place colours the whole face and the second the centre, by whether it's day, dusk, evening or night there.
+// The colours are the sun dial's. Each also has a window with its date and AM or PM.
+const TIME_AREAS = { outer: { r: 243, window: 128 }, inner: { r: 98, window: 54 } };
+const timeArea = p => { const { r } = TIME_AREAS[p.slot]; return `<g id="timeArea-${p.slot}">
+    <circle class="shade" r="${r}"/>
+    ${p === CENTRE ? `<circle r="${r}" fill="none" stroke="${PALE}" stroke-width="3.5"/><circle r="${r + 2}" fill="none" stroke="${INK}" stroke-opacity=".3"/>${innerTicks(range(0, 330, 30), 95, 'currentColor')}` : ''}
+    <g class="dateWindow" id="dateWindow-${p.slot}"><rect x="-43" y="-12.5" width="86" height="25" rx="4"/><text id="dateShort-${p.slot}" y="4.8" text-anchor="middle" font-size="13.5" font-weight="600"></text></g>
+  </g>`; };
+const timeDial = `
+  ${timeArea(RING)}${timeArea(CENTRE)}
+  <g fill="currentColor">
+    ${range(0, 59).map(m => m % 5
+      ? `<path transform="rotate(${m * 6})" d="M0 -229 V-221" stroke="currentColor" stroke-width="1.4"/>`
+      : `<path transform="rotate(${m * 6})" d="M0 -229 V-213" stroke="currentColor" stroke-width="4.5"/>`).join('')}
+    ${range(1, 12).map(h => { const [x, y] = pt(h * 30, 183); return `<text x="${x}" y="${y + 12}" text-anchor="middle" font-size="34" font-weight="500">${h}</text>`; }).join('')}
+  </g>
+  <g filter="url(#handShadow)">
+    <g class="hand" id="minuteHand"><rect x="-4.5" y="-206" width="9" height="236" rx="4.5"/></g>
+    <g class="hand" id="minuteHandInner"><rect x="-4" y="-182" width="8" height="206" rx="4" fill="${CENTRE.color}" stroke="${PALE}" stroke-width="1.5"/></g>
+    ${markers('hourHand', 158, 98, '')}
+  </g>
+  <path id="secondHand" d="M-1.3 42 L-.8 -216 H.8 L1.3 42Z"/>${hub}`;
+
+// In reading order, which is also the order for the Tab key.
 document.getElementById('wall').innerHTML = defs +
-  clock({ id: 'moon', R: 285, r: 250, face: 'green', inner: moonDial }) +
-  clock({ id: 'tide', R: 332, r: 302, face: 'navy', inner: tideDial }) +
-  clock({ id: 'pressure', R: 271, r: 245, face: 'white', inner: pressureDial, base: navyBase }) +
+  clock({ id: 'time', R: 270, r: 243, face: 'oat', inner: timeDial }) +
   clock({ id: 'sun', R: 275, r: 243, face: 'ochre', inner: sunDial }) +
+  clock({ id: 'temperature', R: 262, r: 236, face: 'rust', inner: tempDial }) +
+  clock({ id: 'tide', R: 332, r: 302, face: 'navy', inner: tideDial }) +
   clock({ id: 'wind', R: 262, r: 236, face: 'sky', inner: windDial }) +
-  clock({ id: 'temperature', R: 262, r: 236, face: 'rust', inner: tempDial });
+  clock({ id: 'pressure', R: 271, r: 245, face: 'white', inner: pressureDial, base: navyBase }) +
+  clock({ id: 'moon', R: 285, r: 250, face: 'green', inner: moonDial });
 
 /* Where each clock hangs. Keep the wide and tall viewBox sizes in step with .stage in styles.css. */
 const walls = {
-  wide: { view: '210 150 2025 1310', moon: [570, 497], tide: [1230, 520], sun: [1885, 490], pressure: [640, 1097], temperature: [1230, 1152], wind: [1815, 1085] },
-  tall: { view: '255 167 1453 2143', moon: [600, 512], tide: [1316, 790], pressure: [671, 1122], sun: [1330, 1430], wind: [690, 1702], temperature: [1290, 1995] },
+  wide: { view: '0 15 2465 1290', time: [324, 320], sun: [895, 330], temperature: [1458, 315], tide: [2078, 370], wind: [610, 905], pressure: [1180, 960], moon: [1770, 970] },
+  tall: { view: '255 135 1453 2320', time: [575, 437], sun: [1330, 552], temperature: [595, 994], tide: [1340, 1229], wind: [575, 1543], pressure: [1330, 1902], moon: [590, 2115] },
 };
 const tallScreen = matchMedia('(max-aspect-ratio: 1/1)');
 function hang() {
