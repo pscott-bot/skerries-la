@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skerries and Los Angeles clocks</title>
+<meta name="theme-color" content="#cfd0d0">
+<link rel="stylesheet" href="v1/styles.css">
+</head>
+<body>
+<main class="stage">
+  <svg id="wall" viewBox="210 150 2025 1310" role="group" aria-label="Clocks"></svg>
+</main>
+
+<section class="card" id="moonCard" role="dialog" aria-labelledby="moonTitle" tabindex="-1" hidden>
+  <h2 id="moonTitle">Moon</h2>
+  <p id="moonText"></p>
+  <p class="note">The same in both places.</p>
+</section>
+<section class="card" id="tideCard" role="dialog" aria-labelledby="tideTitle" tabindex="-1" hidden>
+  <h2 id="tideTitle">Tide</h2>
+  <div data-lines="tideText levelText"></div>
+  <p class="note">Los Angeles uses Santa Monica, the nearest coast. From a sea-level model, so it can be out by a while. Not for navigation or safety. Heights are from average sea level.</p>
+</section>
+<section class="card" id="sunCard" role="dialog" aria-labelledby="sunTitle" tabindex="-1" hidden>
+  <h2 id="sunTitle">Sun</h2>
+  <div data-lines="sunText heightText"></div>
+  <p class="note">Outer ring Skerries, inner ring Los Angeles, each in its own local time.</p>
+</section>
+<section class="card" id="pressureCard" role="dialog" aria-labelledby="pressureTitle" tabindex="-1" hidden>
+  <h2 id="pressureTitle">Pressure</h2>
+  <div data-lines="pressureText"></div>
+  <p class="note">Dots mark this time yesterday.</p>
+</section>
+<section class="card" id="temperatureCard" role="dialog" aria-labelledby="temperatureTitle" tabindex="-1" hidden>
+  <h2 id="temperatureTitle">Temperature</h2>
+  <div data-lines="tempText typicalText"></div>
+  <p class="note">Dots mark this time yesterday. The bands on the rim are the usual range.</p>
+</section>
+<section class="card" id="windCard" role="dialog" aria-labelledby="windTitle" tabindex="-1" hidden>
+  <h2 id="windTitle">Wind</h2>
+  <div data-lines="windText"></div>
+  <p class="note">Arrows point to where the wind comes from. Dots mark its force.</p>
+</section>
+
+<div class="key" data-lines="timeNow"></div>
+<p id="hint" hidden></p>
+<p class="credit">Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+<button type="button" id="fullscreen">Full screen</button>
+
+<script src="v1/places.js"></script>
+<script src="v1/dials.js"></script>
+<script src="v1/script.js"></script>
+</body>
+</html>
